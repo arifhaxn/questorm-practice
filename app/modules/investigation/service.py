@@ -8,33 +8,20 @@ from datetime import datetime, timezone
 
 from sqlmodel import Session
 
+from app.modules.investigation import engine
 from app.modules.persistence import repository
 from app.modules.safety import guards
 from app.schemas import AnalyzeTicketRequest, AnalyzeTicketResponse
 
 
 def run_prelim_engine(req: AnalyzeTicketRequest) -> dict:
-    """PLACEHOLDER for the prelim investigation engine.
+    """Adapter into the real investigation engine (Groq LLM classifier).
 
-    Member 1: call your real analyzer here and return a dict with all the
-    prelim response fields. The deterministic stub below just lets the whole
-    system run end-to-end before wiring.
+    Returns a dict with all prelim response fields; enum values are already
+    coerced to the contract and the call never raises for engine/parse errors
+    (it degrades to a safe, human-review-required classification).
     """
-    first_txn = req.transaction_history[0] if req.transaction_history else None
-    return {
-        "relevant_transaction_id": first_txn.transaction_id if first_txn else None,
-        "evidence_verdict": "consistent",
-        "case_type": "wrong_transfer",
-        "severity": "high",
-        "department": "dispute_resolution",
-        "agent_summary": "Auto-generated summary (stub). Wire prelim engine here.",
-        "recommended_next_action": "Verify the transaction and route for review.",
-        "customer_reply": "We have recorded your concern and will investigate through official channels.",
-        "human_review_required": True,
-        "confidence": 0.90,
-        "reason_codes": ["stub"],
-        "relevant_counterparty": first_txn.counterparty if first_txn else None,
-    }
+    return engine.classify(req)
 
 
 def analyze_and_store(req: AnalyzeTicketRequest, session: Session) -> AnalyzeTicketResponse:

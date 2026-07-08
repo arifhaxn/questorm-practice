@@ -20,6 +20,15 @@ class Settings(BaseSettings):
     # CORS — frontend is a separate origin. Tighten to your FE URL for prod.
     cors_origins: str = "*"
 
+    # --- Investigation engine (Groq, OpenAI-compatible chat completions) ---
+    # Set GROQ_API_KEY in the environment (Render dashboard / local .env).
+    # If the key is empty or the call fails, the engine falls back to a safe,
+    # human-review-required classification so the API never 500s.
+    groq_api_key: str = ""
+    groq_model: str = "llama-3.3-70b-versatile"
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    groq_timeout_s: float = 30.0
+
     # Set true only in a trusted network; controls verbose error detail.
     debug: bool = False
 
